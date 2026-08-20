@@ -67,6 +67,21 @@ class VFSItemType(Enum):
     PROMPT_CONTEXT = "prompt_context"
     EXCLUDED_PATH = "excluded_path"
     TOOL_INSIGHT = "tool_insight"
+    # 2026-08-20 补齐：库中真实存在但枚举缺失的类型（否则 VFSItemType(chunk_type) 抛 ValueError）
+    QUANTITATIVE_EVIDENCE = "quantitative_evidence"  # 量化证据
+    DESIGN_CONSTRAINT = "design_constraint"  # 设计约束
+    PROCEDURE = "procedure"                  # 可执行流程
+    PROJECT = "project"                      # 项目级知识
+
+
+def safe_vfs_type(value: str, fallback: "VFSItemType | None" = None) -> "VFSItemType":
+    """安全构建 VFSItemType：未知类型不抛 ValueError，回退到 fallback（默认 TRACE）。"""
+    if fallback is None:
+        fallback = VFSItemType.TRACE
+    try:
+        return VFSItemType(value) if value else fallback
+    except ValueError:
+        return fallback
 
 
 class VFSSource(Enum):
@@ -125,7 +140,7 @@ class VFSItem:
         metadata = VFSMetadata(**meta) if meta else None
         return VFSItem(
             id=d["id"],
-            type=VFSItemType(d["type"]),
+            type=safe_vfs_type(d["type"]),
             content=d["content"],
             summary=d.get("summary", ""),
             source=VFSSource(d.get("source", "memory-os")),

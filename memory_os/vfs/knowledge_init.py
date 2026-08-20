@@ -138,7 +138,7 @@ def write(item_dict: dict, source: str = "memory-os") -> str:
 
     item = VFSItem(
         id="",  # 由后端生成
-        type=VFSItemType(item_dict.get("type", "trace")),
+        type=safe_vfs_type(item_dict.get("type", "trace")),
         content=item_dict.get("content", ""),
         summary=item_dict.get("summary", "")[:120],
         source=VFSSource(source),

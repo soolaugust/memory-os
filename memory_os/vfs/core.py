@@ -46,6 +46,26 @@ class VFSItemType(str, Enum):
     METADATA = "metadata"                    # 元数据项（标签、分类等）
     REFERENCE = "reference"                  # 参考链接
 
+    # 2026-08-20 补齐：库中真实存在但枚举缺失的类型（否则 VFSItemType(chunk_type) 抛 ValueError）
+    QUANTITATIVE_EVIDENCE = "quantitative_evidence"  # 量化证据（回测/数据结论）
+    DESIGN_CONSTRAINT = "design_constraint"  # 设计约束（系统级限制）
+    PROCEDURE = "procedure"                  # 可执行流程/步骤
+    PROJECT = "project"                      # 项目级知识
+
+
+def safe_vfs_type(value: str, fallback: "VFSItemType | None" = None) -> "VFSItemType":
+    """安全构建 VFSItemType：未知类型不抛 ValueError，回退到 fallback（默认 TRACE）。
+
+    2026-08-20：库中 chunk_type 可能含枚举未收录的值，直接 VFSItemType(value) 会崩，
+    导致 SQLiteBackend.search/read 报 'not a valid VFSItemType'。
+    """
+    if fallback is None:
+        fallback = VFSItemType.TRACE
+    try:
+        return VFSItemType(value) if value else fallback
+    except ValueError:
+        return fallback
+
 
 class VFSSource(str, Enum):
     """VFS 数据源（对标 Linux 文件系统类型）"""

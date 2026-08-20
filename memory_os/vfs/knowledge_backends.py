@@ -102,7 +102,7 @@ class SQLiteBackend(VFSBackend):
 
             item = VFSItem(
                 id=row[0],
-                type=VFSItemType(row[3]) if row[3] else VFSItemType.TRACE,
+                type=safe_vfs_type(row[3]) if row[3] else VFSItemType.TRACE,
                 content=row[2],
                 summary=row[1][:120],
                 source=VFSSource.MEMORY_OS,
@@ -162,7 +162,7 @@ class SQLiteBackend(VFSBackend):
                         )
                         item = VFSItem(
                             id=r["id"],
-                            type=VFSItemType(r["chunk_type"]),
+                            type=safe_vfs_type(r["chunk_type"]),
                             content=r["content"],
                             summary=r["summary"],
                             source=VFSSource.MEMORY_OS,
@@ -203,7 +203,7 @@ class SQLiteBackend(VFSBackend):
                     )
                     item = VFSItem(
                         id=row[0],
-                        type=VFSItemType(row[3]),
+                        type=safe_vfs_type(row[3]),
                         content=row[2],
                         summary=row[1][:120],
                         source=VFSSource.MEMORY_OS,
@@ -576,7 +576,7 @@ class ProjectBackend(VFSBackend):
 
                     item = VFSItem(
                         id=item_id,
-                        type=VFSItemType(data.get("type", "trace")),
+                        type=safe_vfs_type(data.get("type", "trace")),
                         content=data.get("content", ""),
                         summary=data.get("summary", ""),
                         source=VFSSource.PROJECT,
@@ -635,7 +635,7 @@ class ProjectBackend(VFSBackend):
 
                     item = VFSItem(
                         id=data.get("id", ""),
-                        type=VFSItemType(data.get("type", "trace")),
+                        type=safe_vfs_type(data.get("type", "trace")),
                         content=data.get("content", ""),
                         summary=data.get("summary", ""),
                         source=VFSSource.PROJECT,
