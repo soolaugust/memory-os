@@ -136,6 +136,7 @@ git clone https://github.com/soolaugust/memory-os
 cd memory-os
 pip install -e .
 mkdir -p ~/.claude/memory-os
+memory-os doctor --json        # 自检：配置、目录、hooks、store 健康
 ```
 
 Detailed Claude Code hook configuration, daemon management, and troubleshooting live in [`docs/SETUP.md`](./docs/SETUP.md).
@@ -151,6 +152,13 @@ Three layers:
 3. **Daemons & IPC** — persistent retriever daemon (Unix socket), async extractor pool (kworker-style), cross-agent notify bus.
 
 For the full layered diagram, on-disk schema, and the rationale behind each subsystem, see [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). For the comprehensive OS-and-cognitive-science primitive mapping, see [`docs/DESIGN_PHILOSOPHY.md`](./docs/DESIGN_PHILOSOPHY.md).
+
+### Knowledge and capabilities
+
+Two things sit on top of the store:
+
+- **Capability layer** — rules that change behavior, stored as `chunk_type='capability'` with trigger / criterion / evidence / counter-example. They are indexed in [`capabilities/INDEX.md`](./capabilities/INDEX.md) and managed with `tools/capability.py add|list|search`. Retrieval asks for them on demand (`memory_lookup(query, chunk_types=['capability'])`) instead of loading everything up front.
+- **Knowledge export** — `tools/export_knowledge.py export --out DIR` writes every chunk to a diffable `chunks.jsonl` (no runtime tables, no embeddings); `import` restores it with `INSERT OR REPLACE`. Useful for git-tracked snapshots and for moving a knowledge base between machines.
 
 ---
 

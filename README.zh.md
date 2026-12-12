@@ -136,6 +136,7 @@ git clone https://github.com/soolaugust/memory-os
 cd memory-os
 pip install -e .
 mkdir -p ~/.claude/memory-os
+memory-os doctor --json        # 自检：配置、目录、hooks、store 健康
 ```
 
 详细的 Claude Code hook 配置、daemon 管理和 troubleshooting 见 [`docs/SETUP.md`](./docs/SETUP.md)。
@@ -151,6 +152,13 @@ mkdir -p ~/.claude/memory-os
 3. **Daemons & IPC** — 持久检索 daemon（Unix socket）、异步提取池（kworker 风格）、跨 agent 通知总线。
 
 完整分层图、磁盘 schema 和各子系统设计理由见 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)。OS 与认知科学原语的完整映射见 [`docs/DESIGN_PHILOSOPHY.md`](./docs/DESIGN_PHILOSOPHY.md)。
+
+### 知识与能力
+
+store 之上还有两层：
+
+- **能力底座** — 以 `chunk_type='capability'` 存放能改变动作的规则，每条含触发 / 判据 / 证据 / 反例。索引在 [`capabilities/INDEX.md`](./capabilities/INDEX.md)，用 `tools/capability.py add|list|search` 管理。检索按需取用（`memory_lookup(query, chunk_types=['capability'])`），不预先全量加载。
+- **知识导出** — `tools/export_knowledge.py export --out DIR` 把全部 chunk 写成可 diff 的 `chunks.jsonl`（不含运行时表和 embedding）；`import` 按 `id` 用 `INSERT OR REPLACE` 恢复。适合做 git 快照与跨机器迁移。
 
 ---
 
