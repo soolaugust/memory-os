@@ -2446,7 +2446,7 @@ def _is_tool_insight_noise(text: str) -> bool:
         return True
     # iter1188: transient_error_url_gate \u2014 \u62e6\u622a\u77ac\u6001\u5de5\u5177\u9519\u8bef\u548c\u7eaf URL \u767b\u5f55\u91cd\u5b9a\u5411
     # \u6839\u56e0\uff08\u6570\u636e\u9a71\u52a8\uff0c2026-05-08\uff09\uff1a2 \u6761 ac=0 tool_insight \u5206\u522b\u662f
-    #   "URL: https://cas.mioffice.cn/login?service=..." (\u767b\u5f55\u91cd\u5b9a\u5411 URL)
+    #   "URL: https://sso.example.com/login?service=..." (\u767b\u5f55\u91cd\u5b9a\u5411 URL)
     #   "playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded."
     #   \u77ac\u6001\u9519\u8bef/\u767b\u5f55\u5899\u5728\u4e0b\u6b21\u8bbf\u95ee\u53ef\u80fd\u6d88\u5931\uff0c\u65e0\u8de8\u4f1a\u8bdd\u590d\u7528\u4ef7\u503c\u3002
     if re.search(r'TimeoutError|ConnectionError|ConnectionRefused|ECONNRESET|ETIMEDOUT|SSLError', text):
