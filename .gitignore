@@ -28,3 +28,6 @@ paper/*.tar.gz
 
 # Local scripts (not for public repo)
 scripts/push-github.sh
+
+# 本地测试健康基线（运行时状态）
+.test_health_baseline.json

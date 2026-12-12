@@ -69,12 +69,19 @@ _heartbeat_ok() {
 # ── iter259: 强制重启 daemon（挂死时使用）──
 _force_restart_daemon() {
     local _log_dir="${MEMORY_OS_DIR:-$HOME/.claude/memory-os}"
-    # 杀死旧进程
+    # 杀死旧进程：先 SIGTERM 优雅退出（走 writeback 刷写 + WAL checkpoint），
+    # 超时 3s 未退才 SIGKILL。禁止直接 kill -9——WAL 写中途被杀会损坏 store.db。
     if [ -f "$PID_FILE" ]; then
         local _old_pid
         _old_pid="$(cat "$PID_FILE" 2>/dev/null)"
         if [ -n "$_old_pid" ]; then
-            kill -9 "$_old_pid" 2>/dev/null || true
+            kill -TERM "$_old_pid" 2>/dev/null || true
+            local _wait_n=0
+            while kill -0 "$_old_pid" 2>/dev/null && [ "$_wait_n" -lt 30 ]; do
+                sleep 0.1
+                _wait_n=$((_wait_n + 1))
+            done
+            kill -0 "$_old_pid" 2>/dev/null && kill -9 "$_old_pid" 2>/dev/null || true
         fi
     fi
     # 清理残留文件

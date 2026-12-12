@@ -105,6 +105,13 @@ def sync_file(conn: sqlite3.Connection, path: Path, project: str, dry_run: bool)
     now = datetime.now(timezone.utc).isoformat()
     tags = json.dumps(item["tags"], ensure_ascii=False)
     existing = conn.execute("SELECT id FROM memory_chunks WHERE id=?", (cid,)).fetchone()
+    # 2026-10-01 root-fix：INSERT OR REPLACE 在 SQLite 里是"删旧行+插新行"→ rowid 会变，
+    #   旧 rowid 的 FTS 行残留成孤儿（每次同步→163 条孤儿，断言 fts5 反复红）。
+    #   替换前先取旧 rowid，两代 rowid 的 FTS 一并清。
+    _before_rowid = None
+    if existing:
+        r = conn.execute("SELECT rowid FROM memory_chunks WHERE id=?", (cid,)).fetchone()
+        _before_rowid = r[0] if r else None
     if dry_run:
         return ("exists" if existing else "would_insert", cid)
     conn.execute(
@@ -121,6 +128,9 @@ def sync_file(conn: sqlite3.Connection, path: Path, project: str, dry_run: bool)
         ),
     )
     rowid = conn.execute("SELECT rowid FROM memory_chunks WHERE id=?", (cid,)).fetchone()[0]
+    if _before_rowid is not None and str(_before_rowid) != str(rowid):
+        # 旧 rowid 也对应同一 chunk（OR REPLACE 换行），清掉它的 FTS 孤儿
+        conn.execute("DELETE FROM memory_chunks_fts WHERE rowid_ref=?", (str(_before_rowid),))
     conn.execute("DELETE FROM memory_chunks_fts WHERE rowid_ref=?", (str(rowid),))
     conn.execute(
         "INSERT INTO memory_chunks_fts(rowid_ref, summary, content) VALUES (?, ?, ?)",

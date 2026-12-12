@@ -5035,10 +5035,18 @@ def overcommit_kill(conn: "sqlite3.Connection") -> dict:
             delete_chunks(conn, to_delete)
             bump_chunk_version(conn)
         except Exception:
-            # fallback: 逐个删除
+            # fallback: 逐个删除（2026-10-01 root-fix：补 FTS 清理，原实现漏删导致 FTS 孤儿堆积）
             for cid in to_delete:
                 try:
+                    _rid = conn.execute(
+                        "SELECT rowid FROM memory_chunks WHERE id = ?", (cid,)
+                    ).fetchone()
                     conn.execute("DELETE FROM memory_chunks WHERE id = ?", (cid,))
+                    if _rid:
+                        conn.execute(
+                            "DELETE FROM memory_chunks_fts WHERE rowid_ref = ?",
+                            (str(_rid[0]),)
+                        )
                 except Exception:
                     pass
         # iter517: 注册 import tombstones — 阻止 fork bomb 循环
@@ -5282,14 +5290,17 @@ def ksm_scan(conn: "sqlite3.Connection", project: "Optional[str]" = None) -> dic
         for i in range(0, len(delete_ids), 100):
             batch = delete_ids[i:i+100]
             placeholders = ",".join("?" * len(batch))
-            # Phase 3a: 先删 FTS5（rowid_ref 是 standalone FTS5 的关联字段）
+            # Phase 3a: 先删 FTS5（rowid_ref 是 standalone FTS5 的关联字段，存 text 化的 rowid）
+            # 2026-10-01 root-fix：原实现按 uuid(batch) 删 rowid_ref 命中 0 行=静默漏删 FTS
+            #   → 改经主表映射 rowid 再删（实测：按 uuid 删 0 行 / 按 rowid 删 1 行）
             try:
                 conn.execute(
-                    f"DELETE FROM memory_chunks_fts WHERE rowid_ref IN ({placeholders})",
+                    f"DELETE FROM memory_chunks_fts WHERE rowid_ref IN ("
+                    f"SELECT CAST(rowid AS TEXT) FROM memory_chunks WHERE id IN ({placeholders}))",
                     batch
                 )
             except Exception:
-                pass  # FTS5 will be cleaned by fts5_checkpoint at next boot
+                pass  # FTS5 兜底由 fts5_checkpoint 在下次 boot 清理
             # Phase 3b: 再删主表
             conn.execute(
                 f"DELETE FROM memory_chunks WHERE id IN ({placeholders})",
@@ -12347,9 +12358,11 @@ def proactive_compaction(conn: sqlite3.Connection) -> dict:
             if victim["oom_adj"] <= -500:
                 continue  # mlock protected
             # 删除 FTS5 + 主表
+            # 2026-10-01 root-fix: 原实现按 victim["id"](uuid) 删 rowid_ref=命中 0 行,改经主表映射 rowid
             try:
                 conn.execute(
-                    "DELETE FROM memory_chunks_fts WHERE rowid_ref = ?",
+                    "DELETE FROM memory_chunks_fts WHERE rowid_ref = "
+                    "(SELECT CAST(rowid AS TEXT) FROM memory_chunks WHERE id = ?)",
                     (victim["id"],)
                 )
             except Exception:

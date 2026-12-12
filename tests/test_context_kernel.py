@@ -40,3 +40,19 @@ def test_context_kernel_bash_allows_bounded_segments() -> None:
     result = admit_bash({"command": "git diff --stat; cat huge.log | head -n 20"})
 
     assert result.decision == "allow"
+
+
+def test_context_kernel_bash_blocks_homewide_recursive_scan() -> None:
+    # the 2026-10-16 session that got the whole desktop oomd-killed ran exactly this
+    blocked = admit_bash({"command": 'grep -rln "x" /home/mi/.claude /home/mi/.claude-bak | head -15'})
+    assert blocked.decision == "block"
+    assert "page-cache bomb" in blocked.reason
+
+    assert admit_bash({"command": 'rg "x" ~ | head -5'}).decision == "block"
+    assert admit_bash({"command": 'grep -rn "x" /home/mi --include="*.md"'}).decision == "block"
+
+
+def test_context_kernel_bash_allows_pruned_or_scoped_scans() -> None:
+    assert admit_bash({"command": 'grep -rln "x" /home/mi --exclude-dir=.claude --exclude-dir=.claude-bak | head -10'}).decision == "allow"
+    assert admit_bash({"command": 'grep -rln "x" /home/mi/self-improving | head -10'}).decision == "allow"
+    assert admit_bash({"command": 'grep -n "x" /home/mi/.claude/history.jsonl | head -5'}).decision == "allow"

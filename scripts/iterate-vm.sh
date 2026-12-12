@@ -22,7 +22,7 @@ while [ $ROUND -lt $MAX_ROUNDS ]; do
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] 迭代轮次 #${ROUND} 开始"
     echo "========================================"
 
-    if claude -p --dangerously-skip-permissions --model ppio/pa/claude-opus-4-6 \
+    if claude -p --dangerously-skip-permissions --model amber_ai/claude-opus-4-8 \
         "你是 memory-os 虚拟内存迭代 agent。工作目录:${WORKSPACE}。所有决策默认是，不停顿。
 
 ## 核心使命

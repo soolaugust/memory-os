@@ -1344,10 +1344,13 @@ def _writeback_worker():
     后台 writeback 线程。
     OS 类比：Linux kworker/flush — 从脏页队列取任务，异步完成 I/O。
     """
-    while not _shutdown_event.is_set():
+    # 只靠 poison pill 退出，不检查 _shutdown_event：信号先 set event，若 worker
+    # 也因 event 提前退出，会丢下队列里未 task_done 的 dirty 写，join() 还会死锁。
+    while True:
         try:
             task = _writeback_queue.get(timeout=2.0)
             if task is None:  # poison pill: shutdown signal
+                _writeback_queue.task_done()  # 必须 task_done，否则主线程 join() 死等
                 break
             try:
                 task()
@@ -7811,13 +7814,15 @@ def _write_shadow_trace(project: str, top_k_ids: list, session_id: str = "") -> 
 # ── Daemon 主循环 ──
 
 def _signal_handler(signum, frame):
+    # 优雅退出：只置 shutdown_event，让主循环走 finally 刷写 writeback 队列并
+    # WAL checkpoint。禁止 os._exit(0) 硬杀——那会跳过 finally，WAL 写中途
+    # 被杀导致 store.db 主文件损坏（2026-08-18 两度损坏的根因）。
     print(f"[retriever_daemon] received signal {signum}, shutting down", file=sys.stderr)
     _shutdown_event.set()
     try:
         os.unlink(SOCKET_PATH)
     except Exception:
         pass
-    os._exit(0)
 
 
 def _prewarm_fts5():
@@ -7995,6 +8000,15 @@ def run_daemon():
         try:
             _writeback_queue.put_nowait(None)  # poison pill
             _writeback_queue.join()            # wait for all pending writes
+        except Exception:
+            pass
+        # WAL checkpoint：dirty 写已落盘后合并回主库文件，避免 -shm/-wal 残留
+        # 与主库不一致。2026-08-18 store.db 两度损坏的根治补丁。
+        try:
+            import sqlite3 as _ckpt_sql
+            _ckpt_conn = _ckpt_sql.connect(STORE_DB, timeout=30)
+            _ckpt_conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            _ckpt_conn.close()
         except Exception:
             pass
         # iter182: stop VFS worker pool

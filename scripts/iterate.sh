@@ -32,7 +32,7 @@ while [ $ROUND -lt $MAX_ROUNDS ]; do
 
     # 用 claude -p 执行一轮，--no-input 防止交互阻塞
     # 精简 prompt 避免超长
-    if claude -p --dangerously-skip-permissions --model ppio/pa/claude-opus-4-6 \
+    if claude -p --dangerously-skip-permissions --model amber_ai/claude-opus-4-8 \
         "Memory-OS迭代agent。工作目录:${WORKSPACE}。所有决策默认是，不停顿。
 
 任务：从OS演化视角优化memory-os，实现→验证→写飞书。

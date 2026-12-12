@@ -610,7 +610,8 @@ def assert_memory_md_synced(conn: sqlite3.Connection, fix: bool = False) -> Asse
             r.message = f"memory-md synced globally: {synced}/{len(files)}"
         elif fix:
             import subprocess, sys
-            script = Path(__file__).resolve().parent / "tools" / "sync_project_memory_md.py"
+            # tools/ 在 memory-os 根下（aios/memory-os/tools），非 observability/tools
+            script = Path(__file__).resolve().parents[2] / "tools" / "sync_project_memory_md.py"
             proc = subprocess.run(
                 [sys.executable, str(script), str(projects_root), "--project", "global"],
                 text=True, capture_output=True, check=False,
@@ -1122,7 +1123,8 @@ def assert_prompt_budget_guard_hard_pressure(conn: sqlite3.Connection, fix: bool
     """
     r = AssertionResult("prompt_budget_guard_hard_pressure", "pipeline")
     t0 = time.time()
-    script = Path(__file__).resolve().parent / "hooks" / "prompt_budget_guard.py"
+    # hooks/ 在 memory-os 根下（aios/memory-os/hooks），非本目录（observability/hooks）；parents[2] = memory-os 根
+    script = Path(__file__).resolve().parents[2] / "hooks" / "prompt_budget_guard.py"
 
     try:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1154,7 +1156,9 @@ def assert_prompt_budget_guard_hard_pressure(conn: sqlite3.Connection, fix: bool
         if result.returncode == 0:
             payload = json.loads(result.stdout or "{}")
             reason = payload.get("reason", "")
-            if payload.get("decision") == "approve" and "CRITICAL" in reason and "hard budget" in reason and "critical pressure" in reason:
+            # reason 是给人看的自然语言文案，不能对特定英文短语做硬匹配（"critical pressure" 曾随文案重构失效）。
+            # 只核对核心语义：decision=approve + 标记 CRITICAL + 命中 hard budget。
+            if payload.get("decision") == "approve" and "CRITICAL" in reason and "hard budget" in reason:
                 r.passed = True
                 r.message = "projected context hard budget returns approve+critical pressure before retrieval injection"
                 r.actual = {"returncode": result.returncode, "decision": payload.get("decision")}
@@ -1210,7 +1214,7 @@ def assert_prompt_budget_guard_settings(conn: sqlite3.Connection, fix: bool = Fa
     r = AssertionResult("prompt_budget_guard_settings", "assumption")
     t0 = time.time()
     settings_path = Path(os.environ.get("CLAUDE_SETTINGS_PATH", "~/.claude/settings.json")).expanduser()
-    reconcile_path = Path(__file__).resolve().parent / "hooks" / "prompt_budget_settings_reconcile.py"
+    reconcile_path = Path(__file__).resolve().parents[2] / "hooks" / "prompt_budget_settings_reconcile.py"
 
     try:
         spec = importlib.util.spec_from_file_location("prompt_budget_settings_reconcile", reconcile_path)

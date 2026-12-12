@@ -39,8 +39,8 @@ from memory_os.core.scorer import retrieval_score
 
 API_BASE = "http://127.0.0.1:15327"
 API_KEY = os.environ.get("ANTHROPIC_AUTH_TOKEN", "")
-ANSWERER_MODEL = "ppio/pa/claude-haiku-4-5-20251001"
-JUDGE_MODEL = "ppio/pa/claude-sonnet-4-6"
+ANSWERER_MODEL = "amber_ai/claude-sonnet-5"
+JUDGE_MODEL = "amber_ai/claude-sonnet-5"
 TOP_K = 5  # 每次检索注入的 chunk 数
 
 # ── 测试数据集 ──────────────────────────────────────────────────────

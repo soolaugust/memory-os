@@ -21,6 +21,9 @@ DEFAULT_GREP_HEAD_LIMIT = 80
 PAGE_TABLE_FILE = "page_table.jsonl"
 CGROUP_STATE_FILE = "cgroup_state.json"
 WORKING_SET_MANIFEST_FILE = "working_set_manifest.json"
+# working-set 语义:iter_pages 只读 page table 尾部最近 N 行,历史行留在文件做归档。
+# 防止 page table 无限增长(实测 52k 行/47MB 时一次全量读 ~1s)把 3s hook 窗口撑爆。
+PAGE_TABLE_TAIL_LIMIT = 4096
 DEFAULT_THREAD_BUDGETS: dict[str, int] = {
     "main": 16_000,
     "code": 24_000,
@@ -190,16 +193,40 @@ def record_page(
     )
     with _page_table_path(root).open("a", encoding="utf-8") as f:
         f.write(json.dumps(asdict(page), ensure_ascii=False, sort_keys=True) + "\n")
-    update_cgroup_usage(root=root)
+    update_cgroup_usage(root=root, page=page)
     return page
 
 
-def iter_pages(root: Path | None = None) -> list[ContextPage]:
+def _read_tail_lines(path: Path, limit: int) -> list[str]:
+    """Read the last `limit` complete lines of an append-only file (backward scan)."""
+    limit = max(1, limit)
+    with path.open("rb") as f:
+        f.seek(0, os.SEEK_END)
+        size = f.tell()
+        pos = size
+        block = b""
+        lines: list[bytes] = []
+        while pos > 0 and len(lines) < limit:
+            take = min(1 << 20, pos)
+            pos -= take
+            f.seek(pos)
+            block = f.read(take) + block
+            lines = block.splitlines()
+        if not lines:
+            return []
+        return [line.decode("utf-8", errors="replace") for line in lines[-limit:]]
+
+
+def iter_pages(root: Path | None = None, limit: int | None = None) -> list[ContextPage]:
     path = _page_table_path(root)
     if not path.exists():
         return []
+    if limit is not None and limit > 0:
+        raw_lines = _read_tail_lines(path, limit)
+    else:
+        raw_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     pages: list[ContextPage] = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in raw_lines:
         try:
             data = json.loads(line)
             data.setdefault("thread", "tools")
@@ -214,8 +241,42 @@ def iter_pages(root: Path | None = None) -> list[ContextPage]:
     return pages
 
 
-def update_cgroup_usage(root: Path | None = None) -> dict[str, CgroupUsage]:
+def _load_cgroup_usage(root: Path) -> dict[str, CgroupUsage]:
+    path = _cgroup_state_path(root)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    usage: dict[str, CgroupUsage] = {}
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if isinstance(value, dict):
+                try:
+                    usage[key] = CgroupUsage(**value)
+                except TypeError:
+                    continue
+    return usage
+
+
+def update_cgroup_usage(root: Path | None = None, page: ContextPage | None = None) -> dict[str, CgroupUsage]:
     root = root or kernel_root()
+    if page is not None:
+        # 增量:只更新该 page 所属 cgroup,避免每次 append 后全表重读 page_table(O(N²))。
+        usage = _load_cgroup_usage(root)
+        old = usage.get(page.cgroup, CgroupUsage())
+        usage[page.cgroup] = CgroupUsage(
+            resident_bytes=old.resident_bytes + (page.size_bytes if page.resident else 0),
+            swapped_bytes=old.swapped_bytes + (0 if page.resident else page.size_bytes),
+            pages=old.pages + 1,
+        )
+        root.mkdir(parents=True, exist_ok=True)
+        _cgroup_state_path(root).write_text(
+            json.dumps({k: asdict(v) for k, v in usage.items()}, ensure_ascii=False, sort_keys=True),
+            encoding="utf-8",
+        )
+        return usage
     usage: dict[str, CgroupUsage] = {}
     for page in iter_pages(root):
         old = usage.get(page.cgroup, CgroupUsage())
@@ -335,10 +396,49 @@ def is_bounded_shell_segment(segment: str) -> bool:
     return False
 
 
+SCAN_TOOL_RE = re.compile(r"\b(grep|rg|ag)\b")
+GREP_RECURSIVE_RE = re.compile(r"\s-{1,2}[a-zA-Z]*(r|R)[a-zA-Z]*\b|--recursive\b")
+SCAN_PRUNE_RE = re.compile(r"--exclude-dir|--exclude=|--glob\s+['\"]?!|(?:^|\s)-g\s+['\"]?!")
+# Home-tree roots whose recursive scan pulls GBs of page cache into the caller's
+# cgroup (~/.claude is 15G, ~/.claude-bak 4.7G). Charged page cache + reclaim
+# pressure is what got the whole user session SIGKILLed by systemd-oomd on
+# 2026-10-16 (see memory-os: warp cgroup OOM containment).
+HEAVY_SCAN_ROOT_RE = re.compile(
+    r"(?:^|\s)(?:/home/mi|~|\$\{?HOME\}?)(?:/\.claude[^\s|;]*|/\.cache[^\s|;]*|/\.local[^\s|;]*)?(?=\s|$|\||;)"
+)
+
+
+def is_homewide_scan(segment: str) -> bool:
+    if not SCAN_TOOL_RE.search(segment):
+        return False
+    if SCAN_PRUNE_RE.search(segment):
+        return False
+    if re.search(r"\bgrep\b", segment) and not GREP_RECURSIVE_RE.search(segment):
+        return False  # plain grep over a file list is not a tree walk
+    return bool(HEAVY_SCAN_ROOT_RE.search(segment))
+
+
 def admit_bash(tool_input: dict[str, Any]) -> AdmissionResult:
     cmd = str(tool_input.get("command") or "")
     if not cmd:
         return AdmissionResult("allow")
+    wide = [seg for seg in split_shell_segments(cmd) if is_homewide_scan(seg)]
+    if wide:
+        reason = (
+            "[context_kernel] BLOCKED recursive scan of a heavy home root (page-cache bomb): "
+            f"{wide[0][:120]}. "
+            "Scan a specific project dir instead, or prune with --exclude-dir=.claude --exclude-dir=.claude-bak. "
+            "Bounding output (| head) does NOT bound the scan."
+        )
+        record_page(
+            "Bash",
+            cgroup="tool_output",
+            size_bytes=0,
+            summary="blocked home-wide recursive scan before execution",
+            resident=False,
+            metadata={"command": cmd, "scan_segment": wide[0]},
+        )
+        return AdmissionResult("block", reason=reason)
     unbounded = [seg for seg in split_shell_segments(cmd) if not is_bounded_shell_segment(seg)]
     if not unbounded:
         return AdmissionResult("allow")
@@ -460,7 +560,7 @@ def swap_out_text(
     root.mkdir(parents=True, exist_ok=True)
     with _page_table_path(root).open("a", encoding="utf-8") as f:
         f.write(json.dumps(asdict(page), ensure_ascii=False, sort_keys=True) + "\n")
-    update_cgroup_usage(root=root)
+    update_cgroup_usage(root=root, page=page)
     return page
 
 
@@ -614,7 +714,7 @@ def extract_transcript_pages(
         return TranscriptExtractionResult(str(transcript_path), 0, 0, manifest)
     base_index = max(0, len(raw_lines) - max_lines) if max_lines is not None else 0
     lines = raw_lines[base_index:] if max_lines is not None else raw_lines
-    existing_ids = {page.page_id for page in iter_pages(root)}
+    existing_ids = {page.page_id for page in iter_pages(root, limit=PAGE_TABLE_TAIL_LIMIT)}
     for relative_index, line in enumerate(lines):
         index = base_index + relative_index
         try:
@@ -666,7 +766,7 @@ def extract_transcript_pages(
                 hotness=0.8,
             )
             created += 1
-    manifest = build_working_set_manifest(root=root)
+    manifest = build_working_set_manifest(root=root, limit=PAGE_TABLE_TAIL_LIMIT)
     return TranscriptExtractionResult(str(transcript_path), created, offloaded, manifest)
 
 
@@ -676,10 +776,11 @@ def build_working_set_manifest(
     prompt: str = "",
     budgets: dict[str, int] | None = None,
     max_hot_pages: int = 32,
+    limit: int | None = None,
 ) -> WorkingSetManifest:
     root = root or kernel_root()
     budgets = budgets or DEFAULT_THREAD_BUDGETS
-    pages = iter_pages(root)
+    pages = iter_pages(root, limit=limit)
     usage = {thread: 0 for thread in budgets}
     hot: list[ContextPage] = []
     cold: list[ContextPage] = []

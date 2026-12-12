@@ -24,7 +24,8 @@ _ROOT = Path(__file__).parent
 sys.path.insert(0, str(_ROOT))
 
 from memory_os.vfs.knowledge import (
-    VFSBackend, VFSItem, VFSItemType, VFSSource, VFSMetadata, VFSCache
+    VFSBackend, VFSItem, VFSItemType, VFSSource, VFSMetadata, VFSCache,
+    safe_vfs_type
 )
 from memory_os.config.sysctl import get as _sysctl
 from memory_os.core.bm25 import bm25_normalized as _bm25_norm

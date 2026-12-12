@@ -16,6 +16,7 @@ _ROOT = Path(__file__).parent
 sys.path.insert(0, str(_ROOT))
 
 from memory_os.vfs.knowledge_compat import KnowledgeVFS, get_vfs, init_vfs as _init_vfs
+from memory_os.vfs.knowledge import safe_vfs_type
 from memory_os.vfs.knowledge_backends_compat import SQLiteBackend, FilesystemBackend, ProjectBackend
 
 

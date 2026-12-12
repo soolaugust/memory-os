@@ -117,9 +117,16 @@ def _format_chunk(chunk: dict, rank: int) -> str:
     id_tag = f" id={chunk_id}" if chunk_id else ""
     lines = [f"{icon} [{rank}] [{chunk_type}]{semantic_tag} (importance={importance:.2f}){id_tag}"]
     lines.append(f"  {summary}")
-    if content and len(content) < 500:
+    if content:
         lines.append(f"  ---")
-        lines.append(f"  {content[:400]}{'...' if len(content) > 400 else ''}")
+        if len(content) <= 400:
+            lines.append(f"  {content}")
+        else:
+            # 正文超长：渐进披露第 1 级只给头部，完整内容由 memory_get(id) 回针
+            lines.append(f"  {content[:200]}… (共{len(content)}字符)")
+            cid = chunk.get("id", "")
+            if cid:
+                lines.append(f"  完整正文 → memory_get(id={cid})")
 
     return "\n".join(lines)
 
@@ -198,7 +205,10 @@ def memory_lookup(
                 # 标记来源，避免与 project 内 chunk 混淆
                 for c in semantic_candidates:
                     c["_from_semantic_layer"] = True
-                candidates = candidates + semantic_candidates
+                # 同一条 chunk 可能同时命中主检索和语义层，按 id 去重，保留主检索那份
+                _seen_ids = {c.get('id') for c in candidates if c.get('id')}
+                candidates = candidates + [c for c in semantic_candidates
+                                           if c.get('id') not in _seen_ids]
         except Exception:
             pass  # 语义层激活失败不影响主检索
 
@@ -271,10 +281,82 @@ def memory_lookup(
         if budget_exhausted:
             _append_budgeted("… context budget reached; refine query or request a specific ref/chunk for more details.")
 
-        return "\n".join(lines)
+        out = "\n".join(lines)
+        return out
 
     except Exception as e:
         return f"❌ 检索失败：{type(e).__name__}: {e}"
+    finally:
+        conn.close()
+
+
+@mcp.tool()
+def memory_get(
+    chunk_id: str,
+    project: str | None = None,
+) -> str:
+    """
+    按 ID 取单个 chunk 的完整正文与元数据（渐进披露第 2 级）。
+
+    memory_lookup 只返回摘要/截断 snippet（正文 >400 字符时给头部+提示）。
+    当 snippet 不够时，用返回里的 id 调本工具拉全文——避免用整段上下文重新检索，
+    也把落地成本限制在确需详情的单条上。
+
+    OS 类比：get_observations by id（claude-mem 的三级披露中间层）——
+    先付薄 index 成本做粗筛，只对命中项付全量读取。
+
+    Args:
+        chunk_id: chunk ID（取自 memory_lookup 结果行的 id=... 标签）
+        project: 可选；默认按 id 全库检索（id 全局唯一）
+
+    Returns:
+        完整 content + 元数据（type/importance/时间线/pin 状态）
+    """
+    if not chunk_id or not chunk_id.strip():
+        return "❌ chunk_id 为空。"
+
+    try:
+        conn = _open_readonly()
+    except FileNotFoundError as e:
+        return f"❌ 知识库未初始化：{e}"
+
+    try:
+        row = conn.execute(
+            """SELECT id, project, chunk_type, summary, content, importance,
+                      created_at, updated_at, access_count, apply_count, chunk_state
+                 FROM memory_chunks WHERE id = ?""",
+            (chunk_id.strip(),),
+        ).fetchone()
+        if row is None:
+            return f"❌ chunk {chunk_id} 不存在（id 不符，或已被淘汰）。"
+
+        d = dict(row)
+
+        # pin 状态（chunk_pins 表可能不存在于旧库，容错跳过）
+        pin = None
+        try:
+            pin = conn.execute(
+                "SELECT pin_type, pinned_at FROM chunk_pins WHERE chunk_id = ?",
+                (d["id"],),
+            ).fetchone()
+        except Exception:
+            pass  # 旧库无 chunk_pins 表时忽略 pin 信息
+
+        lines = [
+            f"📄 memory_get: {d['id']}",
+            f"  [type={d['chunk_type']}] imp={d['importance']:.2f} project={d['project']} state={d['chunk_state']}",
+            f"  created={d['created_at'][:19]}  updated={d['updated_at'][:19]}"
+            f"  召回{int(d['access_count'])}×/应用{int(d['apply_count'])}×",
+            f"  summary: {d['summary']}",
+            f"  --- 完整正文 ---",
+            d["content"] or "(空)",
+        ]
+        if pin is not None:
+            icon = "🔒" if pin["pin_type"] == "hard" else "🔐"
+            lines.append(f"  {icon} pin={pin['pin_type']} (since {pin['pinned_at'][:19]})")
+        return "\n".join(lines)
+    except Exception as e:
+        return f"❌ 读取失败：{type(e).__name__}: {e}"
     finally:
         conn.close()
 

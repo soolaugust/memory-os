@@ -6842,9 +6842,14 @@ def gc_chunks(conn: sqlite3.Connection, chunk_ids: list) -> int:
         f"UPDATE memory_chunks SET chunk_state='GC' WHERE id IN ({placeholders})",
         chunk_ids,
     )
-    for cid in chunk_ids:
+    # 2026-10-01 root-fix：原实现按 cid(uuid) 删 rowid_ref 命中 0 行=静默漏删 FTS，
+    #   rowid_ref 列存的是 text 化 rowid → 先取 rowid 再删
+    _rids = [r[0] for r in conn.execute(
+        f"SELECT rowid FROM memory_chunks WHERE id IN ({placeholders})", chunk_ids
+    ).fetchall()]
+    for rid in _rids:
         try:
-            conn.execute("DELETE FROM memory_chunks_fts WHERE rowid_ref=?", (cid,))
+            conn.execute("DELETE FROM memory_chunks_fts WHERE rowid_ref=?", (str(rid),))
         except Exception:
             pass
     bump_chunk_version()

@@ -29,7 +29,7 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/prompt_budget_guard.py\"",
-            "timeout": 3,
+            "timeout": 10,
             "async": false
           }
         ]

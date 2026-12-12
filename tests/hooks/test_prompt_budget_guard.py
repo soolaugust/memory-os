@@ -135,7 +135,9 @@ def assert_prompt_budget_guard_wired_first() -> None:
     retriever_index = next(i for i, command in enumerate(commands) if "retriever_wrapper.sh" in command)
     assert guard_index == 0
     assert guard_index < retriever_index
-    assert user_prompt_submit[0]["hooks"][0]["async"] is False
+    guard_hook = user_prompt_submit[0]["hooks"][0]
+    assert guard_hook["async"] is False
+    assert guard_hook["timeout"] >= 10
 
 
 def main() -> None:
