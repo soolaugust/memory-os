@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Production benchmark runner for vMem.
+"""Production benchmark runner for memory-os.
 
 The benchmark is intentionally deterministic and local-first: it validates the
-engineering contract that vMem can be installed, diagnosed, and can shed context
+engineering contract that memory-os can be installed, diagnosed, and can shed context
 before a model request would exceed the context window.
 """
 from __future__ import annotations
@@ -102,17 +102,17 @@ def _check_package_metadata(ctx: BenchContext) -> Check:
     with (ctx.root / "pyproject.toml").open("rb") as handle:
         data = tomllib.load(handle)
     scripts = data["project"]["scripts"]
-    needed = {"vmem", "memory-os"}
-    ok = data["project"]["name"] == "vmem" and needed.issubset(scripts)
+    needed = {"memory-os", "memory-os"}
+    ok = data["project"]["name"] == "memory-os" and needed.issubset(scripts)
     return Check(
         name="package_metadata_ok",
-        title="Package metadata exposes vmem and legacy CLI",
+        title="Package metadata exposes memory-os and legacy CLI",
         category="install",
         ok=ok,
         message="pyproject package name and console scripts are correct" if ok else "pyproject metadata is incomplete",
         value={"name": data["project"].get("name"), "scripts": sorted(scripts)},
-        impact="Users can invoke vMem from the installed wheel.",
-        fix="Set project.name=vmem and expose both vmem and memory-os console scripts.",
+        impact="Users can invoke memory-os from the installed wheel.",
+        fix="Set project.name=memory-os and expose both memory-os and memory-os console scripts.",
         gate=True,
     )
 
@@ -126,11 +126,11 @@ def _check_doctor(ctx: BenchContext) -> Check:
         title="Doctor passes on a fresh writable memory dir",
         category="install",
         ok=ok and payload.get("ok") is True,
-        message="vmem doctor reports all checks healthy" if ok else result.stderr[:300] or result.stdout[:300],
+        message="memory-os doctor reports all checks healthy" if ok else result.stderr[:300] or result.stdout[:300],
         value=payload,
         threshold="ok=true",
         impact="Users get a single command that proves the installation is sane.",
-        fix="Run vmem repair, verify packaged hook files, and ensure MEMORY_OS_DIR is writable.",
+        fix="Run memory-os repair, verify packaged hook files, and ensure MEMORY_OS_DIR is writable.",
         gate=True,
     )
 
@@ -203,7 +203,7 @@ def _check_warn_overflow(ctx: BenchContext) -> Check:
             "notice_chars": len(notice),
         },
         threshold="decision=approve, pressure=high, mode=working_set, notice<=1200",
-        impact="vMem starts OS-style working-set reclaim at the warning watermark, before requests reach the API context-window failure point.",
+        impact="memory-os starts OS-style working-set reclaim at the warning watermark, before requests reach the API context-window failure point.",
         fix="Make prompt_budget_guard write working_set state, shed optional context, and emit only bounded recovery context under warning pressure.",
         gate=True,
     )
@@ -223,7 +223,7 @@ def _check_retriever_shed(ctx: BenchContext) -> Check:
         message="fallback emits no additionalContext and daemon is wired before Stage 0" if ok else "retriever can still add context under critical pressure",
         value={"fallback_stdout_bytes": len(result.stdout), "daemon_wired_before_stage0": daemon_wired},
         threshold="fallback_stdout_bytes=0, daemon_wired_before_stage0=true",
-        impact="This is the local proof that vMem prevents extra context from pushing requests toward API 400.",
+        impact="This is the local proof that memory-os prevents extra context from pushing requests toward API 400.",
         fix="Ensure retriever.py and retriever_daemon.py call should_shed_optional_context before retrieval/injection.",
         gate=True,
     )
@@ -250,7 +250,7 @@ def _check_no_db(ctx: BenchContext) -> Check:
 
 
 def _check_public_hygiene(ctx: BenchContext) -> Check:
-    roots = ["README.md", "README.zh.md", "llms.txt", "docs", "marketing", "paper/main.tex", "pyproject.toml", "glama.json", ".mcp.json", "hooks/hooks.json", "memory_os/cli/vmem_doctor.py", "memory_os/observability/production_assertions.py"]
+    roots = ["README.md", "README.zh.md", "llms.txt", "docs", "marketing", "paper/main.tex", "pyproject.toml", "glama.json", ".mcp.json", "hooks/hooks.json", "memory_os/cli/memory_os_doctor.py", "memory_os/observability/production_assertions.py"]
     hits: list[str] = []
     for item in roots:
         root = ctx.root / item
@@ -303,14 +303,14 @@ def _check_transcript_reclaim(ctx: BenchContext) -> Check:
         message="oversized transcript is backed up and rewritten below target" if ok else "transcript reclaim did not bound active context",
         value={"original_bytes": original, "reclaimed_bytes": reclaimed, "backup_path_exists": Path(result.backup_path).exists()},
         threshold="reclaimed_bytes <= 512000 and backup exists",
-        impact="This is the missing MMU layer: vMem reduces the host transcript itself, not only its own retrieval injection.",
+        impact="This is the missing MMU layer: memory-os reduces the host transcript itself, not only its own retrieval injection.",
         fix="Run hooks/transcript_reclaimer.py or enable hard reclaim from the pressure guard before Agent activity inherits a huge transcript.",
         gate=True,
     )
 
 
 CHECKS: list[Callable[[BenchContext], Check]] = [
-    timed("package_metadata_ok", "Package metadata exposes vmem and legacy CLI", "install", _check_package_metadata),
+    timed("package_metadata_ok", "Package metadata exposes memory-os and legacy CLI", "install", _check_package_metadata),
     timed("doctor_passes", "Doctor passes on a fresh writable memory dir", "install", _check_doctor),
     timed("install_repair_idempotent", "Install/repair are idempotent", "install", _check_install_repair),
     timed("context_warn_overflow_enters_working_set", "Warning context overflow enters working-set mode", "context_safety", _check_warn_overflow),
@@ -369,7 +369,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     passed = sum(1 for item in checks if item["ok"])
     failed = len(checks) - passed
     lines = [
-        "# vMem Production Benchmark Report",
+        "# memory-os Production Benchmark Report",
         "",
         f"**Verdict:** {verdict['level']} ({verdict['score']}/100)",
         f"**Run:** {report['timestamp']}",
@@ -429,7 +429,7 @@ def run_suite(suite: str) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run vMem production benchmark")
+    parser = argparse.ArgumentParser(description="Run memory-os production benchmark")
     parser.add_argument("--suite", choices=sorted(SUITES), default="smoke")
     parser.add_argument("--report", type=Path, default=None, help="JSON report path")
     parser.add_argument("--markdown", type=Path, default=None, help="Markdown report path")

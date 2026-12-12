@@ -1183,23 +1183,23 @@ def assert_prompt_budget_guard_hard_pressure(conn: sqlite3.Connection, fix: bool
     return r
 
 
-def assert_vmem_doctor_passes(conn: sqlite3.Connection, fix: bool = False) -> AssertionResult:
-    """断言：vMem doctor 覆盖 hook 顺序、依赖文件、pressure 消费和公开卫生。"""
-    r = AssertionResult("vmem_doctor_passes", "hygiene")
+def assert_memory_os_doctor_passes(conn: sqlite3.Connection, fix: bool = False) -> AssertionResult:
+    """断言：memory-os doctor 覆盖 hook 顺序、依赖文件、pressure 消费和公开卫生。"""
+    r = AssertionResult("memory_os_doctor_passes", "hygiene")
     t0 = time.time()
     try:
-        from vmem_doctor import run_checks
+        from memory_os_doctor import run_checks
         checks = run_checks()
         failures = [item for item in checks if not item.get("ok")]
         if failures:
             r.passed = False
             r.severity = "critical"
-            r.message = f"vmem doctor found {len(failures)} failure(s)"
+            r.message = f"memory-os doctor found {len(failures)} failure(s)"
             r.actual = failures
             r.expected = "all doctor checks pass"
         else:
             r.passed = True
-            r.message = f"vmem doctor passed {len(checks)} checks"
+            r.message = f"memory-os doctor passed {len(checks)} checks"
             r.actual = {item["name"]: item["message"] for item in checks}
     except Exception as e:
         r.passed = False
@@ -1259,7 +1259,7 @@ ALL_ASSERTIONS = [
     assert_apply_signal_alive,
     assert_memory_md_synced,
     assert_prompt_budget_guard_settings,
-    assert_vmem_doctor_passes,
+    assert_memory_os_doctor_passes,
     # Assumption audits
     audit_latency_baseline,
     audit_retrieval_diversity,

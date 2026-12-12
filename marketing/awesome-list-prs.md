@@ -12,12 +12,12 @@ ready-to-paste line, and a 1-2 line PR description.
 - Entry:
 
 ```markdown
-- [vMem](https://github.com/soolaugust/vMem) — OS-inspired persistent context for LLM agents. Demand paging, multi-agent shared knowledge, MCP-native, single-file SQLite deploy.
+- [memory-os](https://github.com/soolaugust/memory-os) — OS-inspired persistent context for LLM agents. Demand paging, multi-agent shared knowledge, MCP-native, single-file SQLite deploy.
 ```
 
-- PR title: `Add vMem to AI Memory section`
+- PR title: `Add memory-os to AI Memory section`
 - PR body:
-  > Adding vMem — a context management layer for LLM agents that borrows OS context-management primitives (demand paging, kswapd eviction, mlock pinning) instead of inventing new ones. SQLite-backed, MCP-native, multi-agent shared store. MIT licensed, 3,500+ tests.
+  > Adding memory-os — a context management layer for LLM agents that borrows OS context-management primitives (demand paging, kswapd eviction, mlock pinning) instead of inventing new ones. SQLite-backed, MCP-native, multi-agent shared store. MIT licensed, 3,500+ tests.
 
 ---
 
@@ -28,12 +28,12 @@ ready-to-paste line, and a 1-2 line PR description.
 - Entry:
 
 ```markdown
-- [vMem](https://github.com/soolaugust/vMem) — Persistent, multi-agent shared context management layer modeled on OS memory subsystems (demand paging, eviction watermarks, pin/mlock). MCP-native; runs as a single SQLite file.
+- [memory-os](https://github.com/soolaugust/memory-os) — Persistent, multi-agent shared context management layer modeled on OS memory subsystems (demand paging, eviction watermarks, pin/mlock). MCP-native; runs as a single SQLite file.
 ```
 
-- PR title: `Add vMem (context management layer)`
+- PR title: `Add memory-os (context management layer)`
 - PR body:
-  > vMem provides a kernel-grade context management layer for LLM agents. Unlike vector-store memory libraries, it explicitly models RAM/disk/paging/eviction with operating-system semantics, which makes multi-agent coordination and pinning predictable. MCP-native; single-file SQLite deploy. MIT.
+  > memory-os provides a kernel-grade context management layer for LLM agents. Unlike vector-store memory libraries, it explicitly models RAM/disk/paging/eviction with operating-system semantics, which makes multi-agent coordination and pinning predictable. MCP-native; single-file SQLite deploy. MIT.
 
 ---
 
@@ -46,12 +46,12 @@ ready-to-paste line, and a 1-2 line PR description.
 - Entry:
 
 ```markdown
-- [vMem](https://github.com/soolaugust/vMem) — Persistent context MCP server for Claude Code. Remembers decisions, constraints, and context across sessions; shareable between multiple Claude Code instances. One-line install: `/install-plugin github:soolaugust/vMem`.
+- [memory-os](https://github.com/soolaugust/memory-os) — Persistent context MCP server for Claude Code. Remembers decisions, constraints, and context across sessions; shareable between multiple Claude Code instances. One-line install: `/install-plugin github:soolaugust/memory-os`.
 ```
 
-- PR title: `Add vMem memory MCP server`
+- PR title: `Add memory-os memory MCP server`
 - PR body:
-  > vMem is a Claude-Code-native persistent context MCP server. It models memory as an OS subsystem (demand paging, eviction, pinning) and lets multiple Claude Code sessions share the same knowledge base. Installable in one line via `/install-plugin`. MIT.
+  > memory-os is a Claude-Code-native persistent context MCP server. It models memory as an OS subsystem (demand paging, eviction, pinning) and lets multiple Claude Code sessions share the same knowledge base. Installable in one line via `/install-plugin`. MIT.
 
 ---
 
@@ -65,12 +65,12 @@ ready-to-paste line, and a 1-2 line PR description.
 - Entry:
 
 ```markdown
-- [vMem](https://github.com/soolaugust/vMem) 🐍 - Persistent context MCP server with OS-style demand paging, kswapd-style eviction, and pin/mlock semantics. Multi-agent shared SQLite store.
+- [memory-os](https://github.com/soolaugust/memory-os) 🐍 - Persistent context MCP server with OS-style demand paging, kswapd-style eviction, and pin/mlock semantics. Multi-agent shared SQLite store.
 ```
 
-- PR title: `Add vMem to Memory section`
+- PR title: `Add memory-os to Memory section`
 - PR body:
-  > Submitting vMem: a memory MCP server that exposes `memory_lookup`, `pin_memory`, `unpin_memory`, `memory_stats`, `list_pinned`. Designed as an OS memory subsystem (RAM/disk/paging analogy), runs as a single SQLite file, supports multi-agent shared knowledge.
+  > Submitting memory-os: a memory MCP server that exposes `memory_lookup`, `pin_memory`, `unpin_memory`, `memory_stats`, `list_pinned`. Designed as an OS memory subsystem (RAM/disk/paging analogy), runs as a single SQLite file, supports multi-agent shared knowledge.
 
 ---
 
@@ -83,12 +83,12 @@ ready-to-paste line, and a 1-2 line PR description.
 - Entry:
 
 ```markdown
-- [vMem](https://github.com/soolaugust/vMem) — Persistent context layer that doubles as a lightweight RAG store for agents. BM25 + semantic recall, demand-paging retrieval, pinnable chunks, single-file SQLite deploy.
+- [memory-os](https://github.com/soolaugust/memory-os) — Persistent context layer that doubles as a lightweight RAG store for agents. BM25 + semantic recall, demand-paging retrieval, pinnable chunks, single-file SQLite deploy.
 ```
 
-- PR title: `Add vMem as a memory + RAG store`
+- PR title: `Add memory-os as a memory + RAG store`
 - PR body:
-  > vMem can be used as a small, embeddable RAG store for AI agents: BM25 + semantic scoring, on-demand retrieval, eviction, pinning. Where it differs from typical vector DBs is that it explicitly models the OS memory hierarchy (RAM/disk/paging) for agent cognition. MIT.
+  > memory-os can be used as a small, embeddable RAG store for AI agents: BM25 + semantic scoring, on-demand retrieval, eviction, pinning. Where it differs from typical vector DBs is that it explicitly models the OS memory hierarchy (RAM/disk/paging) for agent cognition. MIT.
 
 ---
 

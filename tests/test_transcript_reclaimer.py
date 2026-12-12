@@ -38,7 +38,7 @@ def test_transcript_reclaimer_backs_up_and_bounds_active_file(tmp_path: Path) ->
     assert Path(result.manifest_path).exists()
     assert Path(result.backup_path).stat().st_size == original
     active = transcript.read_text(encoding="utf-8")
-    assert "vMem-reclaim-header" in active
+    assert "memory-os-reclaim-header" in active
     assert "keep me" in active
     manifest = json.loads(Path(result.manifest_path).read_text(encoding="utf-8"))
     assert manifest["original_bytes"] == original
@@ -105,7 +105,7 @@ def test_transcript_reclaimer_preserves_tail_appended_in_replace_window(tmp_path
     active_kept_count = 0
     for line in active.splitlines():
         record = json.loads(line)
-        if record.get("type") == "vMem-reclaim-header":
+        if record.get("type") == "memory-os-reclaim-header":
             continue
         if "original_line_index" in record:
             active_indices.append(record["original_line_index"])
@@ -158,7 +158,7 @@ def test_transcript_reclaimer_bounds_oversized_concurrent_tail(tmp_path: Path, m
     active_kept_count = 0
     for line in active.splitlines():
         record = json.loads(line)
-        if record.get("type") == "vMem-reclaim-header":
+        if record.get("type") == "memory-os-reclaim-header":
             continue
         if "original_line_index" in record:
             active_indices.append(record["original_line_index"])
@@ -212,7 +212,7 @@ def test_transcript_reclaimer_recent_large_user_line_keeps_bounded_preview(tmp_p
 
     active = transcript.read_text(encoding="utf-8")
     assert result.changed is True
-    assert "vMem-reclaimed-recent-line" in active
+    assert "memory-os-reclaimed-recent-line" in active
     assert "important-start" in active
     assert "important-end" in active
 
@@ -259,7 +259,7 @@ def test_transcript_reclaimer_manifest_matches_active_after_tail_reserve_evictio
 
 
 def test_append_bounded_tail_accounts_for_separator_byte_when_fitting() -> None:
-    header = b'{"type":"vMem-reclaim-header"}\n'
+    header = b'{"type":"memory-os-reclaim-header"}\n'
     output = [header, b'{"type":"partial"}']
     tail = b'{"type":"tail"}'
 
@@ -277,7 +277,7 @@ def test_append_bounded_tail_accounts_for_separator_byte_when_fitting() -> None:
 
 
 def test_append_bounded_tail_evicts_for_separator_byte() -> None:
-    header = b'{"type":"vMem-reclaim-header"}\n'
+    header = b'{"type":"memory-os-reclaim-header"}\n'
     output = [header, b'{"type":"partial"}']
     tail = b'{"type":"tail"}'
 
@@ -319,7 +319,7 @@ def test_append_bounded_tail_no_newline_boundary_records_original_bytes() -> Non
     max_line_bytes = len(raw)
 
     result, kept, summarized, dropped, evicted = _append_bounded_tail_bytes(
-        [b'{"type":"vMem-reclaim-header"}\n'],
+        [b'{"type":"memory-os-reclaim-header"}\n'],
         raw,
         Path("/tmp/evidence.jsonl"),
         target_bytes=4096,

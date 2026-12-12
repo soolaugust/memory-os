@@ -12,12 +12,12 @@ Each tweet <= 280 characters, hand-counted.
 
 > "Context compacted" — the 2 words every Claude Code user dreads.
 >
-> vMem: persistent context that survives compaction.
+> memory-os: persistent context that survives compaction.
 > OS context management (kswapd, mlock, demand paging) for AI agents.
 >
 > Single SQLite file. MCP-native. Multi-agent shared. MIT.
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 ---
 
@@ -56,11 +56,11 @@ Each tweet <= 280 characters, hand-counted.
 > mlock ↔ pin, never evict
 >
 > Same problem. Same solutions transfer.
-> That's what vMem is.
+> That's what memory-os is.
 
 ### 4/6 — what it does
 
-> vMem: OS-managed context continuity for Claude Code.
+> memory-os: OS-managed context continuity for Claude Code.
 >
 > - Memories persist OUTSIDE the context window
 > - Compaction hits? Working set auto-restores in <100ms
@@ -73,11 +73,11 @@ Each tweet <= 280 characters, hand-counted.
 
 > One-line install in Claude Code:
 >
->     /install-plugin github:soolaugust/vMem
+>     /install-plugin github:soolaugust/memory-os
 >
 > Or:
 >
->     git clone https://github.com/soolaugust/vMem
+>     git clone https://github.com/soolaugust/memory-os
 >     pip install -e .
 >
 > v0.1.0 just shipped. MIT licensed.
@@ -91,7 +91,7 @@ Each tweet <= 280 characters, hand-counted.
 >
 > Zero compact. Infinite memory.
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 ---
 
@@ -123,22 +123,22 @@ Avoid: `#AI` (too noisy), `#OpenSource` (too generic).
 > "Context compacted" happens because critical knowledge lives only in
 > the context window. Move it outside, and compaction becomes invisible.
 >
-> vMem — OS-grade persistent context for LLM agents.
+> memory-os — OS-grade persistent context for LLM agents.
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 > Hot take: "infinite context window" is the wrong solution.
 >
 > The right solution: persistent context that makes window size irrelevant.
 >
-> vMem: demand paging, kswapd eviction, mlock pinning for AI.
+> memory-os: demand paging, kswapd eviction, mlock pinning for AI.
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 > I fixed Claude Code's compaction problem.
 >
 > Not by making the context bigger. By making memory persistent.
 >
-> vMem — one SQLite file, MCP-native, OS-managed context continuity.
+> memory-os — one SQLite file, MCP-native, OS-managed context continuity.
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os

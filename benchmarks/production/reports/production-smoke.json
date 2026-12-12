@@ -16,21 +16,21 @@
   "checks": [
     {
       "name": "package_metadata_ok",
-      "title": "Package metadata exposes vmem and legacy CLI",
+      "title": "Package metadata exposes memory-os and legacy CLI",
       "category": "install",
       "ok": true,
       "message": "pyproject package name and console scripts are correct",
       "value": {
-        "name": "vmem",
+        "name": "memory-os",
         "scripts": [
           "memory-os",
-          "vmem"
+          "memory-os"
         ]
       },
       "threshold": null,
       "duration_ms": 0.31,
-      "impact": "Users can invoke vMem from the installed wheel.",
-      "fix": "Set project.name=vmem and expose both vmem and memory-os console scripts.",
+      "impact": "Users can invoke memory-os from the installed wheel.",
+      "fix": "Set project.name=memory-os and expose both memory-os and memory-os console scripts.",
       "gate": true
     },
     {
@@ -38,7 +38,7 @@
       "title": "Doctor passes on a fresh writable memory dir",
       "category": "install",
       "ok": true,
-      "message": "vmem doctor reports all checks healthy",
+      "message": "memory-os doctor reports all checks healthy",
       "value": {
         "ok": true,
         "checks": [
@@ -72,7 +72,7 @@
       "threshold": "ok=true",
       "duration_ms": 502.02,
       "impact": "Users get a single command that proves the installation is sane.",
-      "fix": "Run vmem repair, verify packaged hook files, and ensure MEMORY_OS_DIR is writable.",
+      "fix": "Run memory-os repair, verify packaged hook files, and ensure MEMORY_OS_DIR is writable.",
       "gate": true
     },
     {
@@ -128,7 +128,7 @@
       },
       "threshold": "decision=approve, pressure=critical, mode=working_set, notice<=1200",
       "duration_ms": 54.14,
-      "impact": "vMem manages context pressure with OS-style working-set reclaim instead of stopping the user or sending an overlarge request blindly.",
+      "impact": "memory-os manages context pressure with OS-style working-set reclaim instead of stopping the user or sending an overlarge request blindly.",
       "fix": "Make prompt_budget_guard write working_set state, shed optional context, and emit only bounded recovery context under hard pressure.",
       "gate": true
     },
@@ -144,7 +144,7 @@
       },
       "threshold": "fallback_stdout_bytes=0, daemon_wired_before_stage0=true",
       "duration_ms": 183.69,
-      "impact": "This is the local proof that vMem prevents extra context from pushing requests toward API 400.",
+      "impact": "This is the local proof that memory-os prevents extra context from pushing requests toward API 400.",
       "fix": "Ensure retriever.py and retriever_daemon.py call should_shed_optional_context before retrieval/injection.",
       "gate": true
     },

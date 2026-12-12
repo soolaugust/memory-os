@@ -1,6 +1,6 @@
 <div align="center">
 
-# vMem
+# memory-os
 
 **Virtual memory for LLM context. For Claude Code and every AI agent.**
 
@@ -10,7 +10,7 @@
 [![SQLite](https://img.shields.io/badge/storage-SQLite%20WAL-lightgrey?logo=sqlite)](https://sqlite.org/)
 [![Tests](https://img.shields.io/badge/tests-3500%2B%20passing-brightgreen)](#testing)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Discussions](https://img.shields.io/badge/discuss-on%20GitHub-blue?logo=github)](https://github.com/soolaugust/vMem/discussions)
+[![Discussions](https://img.shields.io/badge/discuss-on%20GitHub-blue?logo=github)](https://github.com/soolaugust/memory-os/discussions)
 
 [English](./README.md) · [中文](./README.zh.md)
 
@@ -18,7 +18,7 @@
 
 > **One-line install via Claude Code:**
 > ```
-> /install-plugin github:soolaugust/vMem
+> /install-plugin github:soolaugust/memory-os
 > ```
 
 ---
@@ -41,7 +41,7 @@ And if you run multiple agents? They can't share what they've learned. Each one 
 
 ## The solution: persistent context that survives compaction
 
-vMem gives your AI agents **persistent, retrievable context** managed like virtual memory: the context window is the hot working set, and durable knowledge lives outside it until demand-paged back in.
+memory-os gives your AI agents **persistent, retrievable context** managed like virtual memory: the context window is the hot working set, and durable knowledge lives outside it until demand-paged back in.
 
 The result: **OS-managed context continuity**. Your AI retains every decision, constraint, and lesson across sessions, across compactions, across agents.
 
@@ -49,7 +49,7 @@ The result: **OS-managed context continuity**. Your AI retains every decision, c
 
 ```
 You speak
-  → vMem retrieves relevant memories → injects into context
+  → memory-os retrieves relevant memories → injects into context
   → AI responds with full context
   → Session ends → decisions and insights auto-extracted → persisted
   → Compaction happens? No problem — memories survive outside the window
@@ -60,11 +60,11 @@ The whole pipeline runs inside Claude Code hooks. There is no manual memory mana
 
 ---
 
-## Why "vMem"?
+## Why "memory-os"?
 
-`vMem` is virtual memory for LLM context: instead of treating the context window as the whole world, it manages a working set with OS primitives.
+`memory-os` is virtual memory for LLM context: instead of treating the context window as the whole world, it manages a working set with OS primitives.
 
-| What others see | What vMem does |
+| What others see | What memory-os does |
 |---|---|
 | "Context compacted" | Durable knowledge already lives outside the window |
 | New session starts | Working set auto-restored in <100ms |
@@ -79,7 +79,7 @@ The whole pipeline runs inside Claude Code hooks. There is no manual memory mana
 
 The secret sauce? We didn't invent new algorithms. We borrowed what the Linux kernel has been doing for 40 years:
 
-| OS concept | vMem equivalent |
+| OS concept | memory-os equivalent |
 |---|---|
 | RAM (working space) | Context window — what the AI sees right now |
 | Disk (persistent storage) | Knowledge base — facts that survive across sessions |
@@ -94,7 +94,7 @@ The secret sauce? We didn't invent new algorithms. We borrowed what the Linux ke
 
 ## How is this different from mem0 / Letta / Zep?
 
-|                          | **vMem**          | mem0           | Letta (MemGPT) | Zep            |
+|                          | **memory-os**          | mem0           | Letta (MemGPT) | Zep            |
 |--------------------------|--------------------------|----------------|----------------|----------------|
 | Design metaphor          | OS-managed context       | Vector store   | Agent runtime  | Temporal graph |
 | Context continuity       | ✅ pinned knowledge survives | ❌          | ❌             | ❌             |
@@ -105,7 +105,7 @@ The secret sauce? We didn't invent new algorithms. We borrowed what the Linux ke
 | Eviction policy          | ✅ kswapd + DAMON        | TTL only       | recency        | recency + decay|
 | Pin / mlock semantics    | ✅                       | ❌             | ❌             | ❌             |
 
-> **TL;DR.** If you're tired of context compaction wiping your AI's memory, and you want a solution that's `pip install`, runs as a sidecar on a laptop, shares between several Claude Code / Cursor / custom agents, and never loses a pinned constraint — vMem is built for that.
+> **TL;DR.** If you're tired of context compaction wiping your AI's memory, and you want a solution that's `pip install`, runs as a sidecar on a laptop, shares between several Claude Code / Cursor / custom agents, and never loses a pinned constraint — memory-os is built for that.
 
 ---
 
@@ -126,14 +126,14 @@ The secret sauce? We didn't invent new algorithms. We borrowed what the Linux ke
 **One-line install (recommended).**
 
 ```
-/install-plugin github:soolaugust/vMem
+/install-plugin github:soolaugust/memory-os
 ```
 
 **Manual install.**
 
 ```bash
-git clone https://github.com/soolaugust/vMem
-cd vMem
+git clone https://github.com/soolaugust/memory-os
+cd memory-os
 pip install -e .
 mkdir -p ~/.claude/memory-os
 ```
@@ -156,7 +156,7 @@ For the full layered diagram, on-disk schema, and the rationale behind each subs
 
 ## Roadmap
 
-- **Distributed vMem** — cgroup-style multi-agent quotas, network-replicated stores
+- **Distributed memory-os** — cgroup-style multi-agent quotas, network-replicated stores
 - **Adaptive watermarks** — eviction tuning that follows observed agent behavior
 - **arXiv preprint** — formal evaluation against mem0 / Letta / Zep
 - **Per-chunk embedding routing** — different models for code vs prose
@@ -190,7 +190,7 @@ No GPU. No external API. Everything runs locally.
 
 ## Paper
 
-📄 **[Beyond Eviction: Full OS Context-Management Semantics for LLM Agent Persistence](https://github.com/soolaugust/vMem/releases/download/v0.1.0/main.pdf)** (PDF, 8 pages)
+📄 **[Beyond Eviction: Full OS Context-Management Semantics for LLM Agent Persistence](https://github.com/soolaugust/memory-os/releases/download/v0.1.0/main.pdf)** (PDF, 8 pages)
 
 Technical paper describing the complete OS→agent-context mapping: demand paging, kswapd, DAMON, mlock, CRIU, kworker, and shared memory.
 
@@ -198,23 +198,23 @@ Technical paper describing the complete OS→agent-context mapping: demand pagin
 
 ```bibtex
 @software{su2026compactmem,
-  title = {vMem: Full OS Memory Semantics for LLM Agent Persistence},
+  title = {memory-os: Full OS Memory Semantics for LLM Agent Persistence},
   author = {Su, Zhidao},
   year = {2026},
-  url = {https://github.com/soolaugust/vMem}
+  url = {https://github.com/soolaugust/memory-os}
 }
 ```
 
 ## Contributing
 
-Each subsystem hides behind a clean VFS interface, so components are testable in isolation. Issues, design proposals, and pull requests are welcome — see the [Discussions tab](https://github.com/soolaugust/vMem/discussions) for design questions, and please run the test subset above before submitting a PR.
+Each subsystem hides behind a clean VFS interface, so components are testable in isolation. Issues, design proposals, and pull requests are welcome — see the [Discussions tab](https://github.com/soolaugust/memory-os/discussions) for design questions, and please run the test subset above before submitting a PR.
 
 ---
 
 <div align="center">
 
 *Context compaction is the #1 productivity killer in Claude Code.*
-*vMem makes it a non-event.*
+*memory-os makes it a non-event.*
 
 **[English](./README.md) · [中文](./README.zh.md)**
 

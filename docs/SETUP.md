@@ -1,7 +1,7 @@
 # Setup — manual installation and Claude Code hook configuration
 
 > If you're using Claude Code, the one-line install is the easiest path:
-> `/install-plugin github:soolaugust/vMem`. This page is for everyone
+> `/install-plugin github:soolaugust/memory-os`. This page is for everyone
 > else — manual installs, custom paths, hook configuration, and
 > daemon-management.
 
@@ -16,8 +16,8 @@
 
 ```bash
 # 1. Clone
-git clone https://github.com/soolaugust/vMem ~/codes/vMem
-cd ~/codes/vMem
+git clone https://github.com/soolaugust/memory-os ~/codes/memory-os
+cd ~/codes/memory-os
 
 # 2. Install Python package (editable)
 pip install -e .
@@ -29,25 +29,25 @@ mkdir -p ~/.claude/memory-os
 ## Claude Code hook configuration
 
 Add the following to `~/.claude/settings.json`. Replace
-`/path/to/vMem` with the absolute path of your clone.
+`/path/to/memory-os` with the absolute path of your clone.
 
 ```json
 {
   "hooks": {
     "SessionStart": [
-      { "type": "command", "command": "python3 /path/to/vMem/hooks/loader.py", "timeout": 10 }
+      { "type": "command", "command": "python3 /path/to/memory-os/hooks/loader.py", "timeout": 10 }
     ],
     "UserPromptSubmit": [
-      { "type": "command", "command": "bash /path/to/vMem/hooks/retriever_wrapper.sh", "timeout": 10, "async": false },
-      { "type": "command", "command": "python3 /path/to/vMem/hooks/writer.py", "timeout": 10, "async": false },
-      { "type": "command", "command": "python3 /path/to/vMem/hooks/parallel_hint.py", "timeout": 3, "async": false }
+      { "type": "command", "command": "bash /path/to/memory-os/hooks/retriever_wrapper.sh", "timeout": 10, "async": false },
+      { "type": "command", "command": "python3 /path/to/memory-os/hooks/writer.py", "timeout": 10, "async": false },
+      { "type": "command", "command": "python3 /path/to/memory-os/hooks/parallel_hint.py", "timeout": 3, "async": false }
     ],
     "PostToolUse": [
-      { "matcher": "Bash|Read", "hooks": [{ "type": "command", "command": "python3 /path/to/vMem/hooks/output_compressor.py", "timeout": 5 }] },
-      { "matcher": "*", "hooks": [{ "type": "command", "command": "python3 /path/to/vMem/hooks/tool_profiler.py", "timeout": 5, "async": true }] }
+      { "matcher": "Bash|Read", "hooks": [{ "type": "command", "command": "python3 /path/to/memory-os/hooks/output_compressor.py", "timeout": 5 }] },
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "python3 /path/to/memory-os/hooks/tool_profiler.py", "timeout": 5, "async": true }] }
     ],
     "Stop": [
-      { "type": "command", "command": "python3 /path/to/vMem/hooks/extractor.py", "timeout": 10, "async": true }
+      { "type": "command", "command": "python3 /path/to/memory-os/hooks/extractor.py", "timeout": 10, "async": true }
     ]
   }
 }

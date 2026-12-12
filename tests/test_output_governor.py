@@ -36,7 +36,7 @@ def test_output_governor_pages_long_assistant_output(tmp_path: Path, monkeypatch
     assert result["pages"] == 6
     active = transcript.read_text(encoding="utf-8")
     assert len(active) < len(text)
-    assert "vMem output working-set" in active
+    assert "memory-os output working-set" in active
     assert "start" in active
     assert "end" in active
     evidence = Path(result["evidence_path"])

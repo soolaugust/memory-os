@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""vMem production readiness doctor."""
+"""memory-os production readiness doctor."""
 from __future__ import annotations
 
 import argparse
@@ -234,7 +234,7 @@ def _emit_result(payload: dict[str, Any], json_output: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check and repair vMem production readiness")
+    parser = argparse.ArgumentParser(description="Check and repair memory-os production readiness")
     sub = parser.add_subparsers(dest="command")
     doctor = sub.add_parser("doctor", help="run readiness checks")
     doctor.add_argument("--json", action="store_true", help="emit JSON")

@@ -1,6 +1,6 @@
 # Project Structure
 
-vMem is organized around a small public Python package plus Claude Code hook entrypoints. The intended boundary is:
+memory-os is organized around a small public Python package plus Claude Code hook entrypoints. The intended boundary is:
 
 ```text
 memory_os/      Core Python package: storage, runtime, VFS, CLI, observability.

@@ -22,7 +22,7 @@ Backups:
 
 ## Description (260 chars max)
 
-> vMem eliminates context compaction in Claude Code. Persistent context
+> memory-os eliminates context compaction in Claude Code. Persistent context
 > that survives window resets — powered by OS context-management primitives
 > (demand paging, kswapd eviction, mlock pinning). Single SQLite file,
 > MCP-native, multi-agent shared. MIT.
@@ -35,7 +35,7 @@ Backups:
 > accumulated decisions, constraints, architectural knowledge — wiped. You
 > re-explain. The model re-learns. Multiply by every agent you run.
 >
-> **The fix**: vMem gives your AI persistent context that lives *outside*
+> **The fix**: memory-os gives your AI persistent context that lives *outside*
 > the context window. When compaction hits, nothing critical is lost.
 >
 > How it achieves "OS-managed context":
@@ -49,7 +49,7 @@ Backups:
 >
 > One-line install in Claude Code:
 >
->     /install-plugin github:soolaugust/vMem
+>     /install-plugin github:soolaugust/memory-os
 >
 > Or pip install + bootstrap (README has the steps).
 >
@@ -57,7 +57,7 @@ Backups:
 > planet-scale vector DB. It's the memory *layer* that makes compaction
 > invisible.
 >
-> Repo: https://github.com/soolaugust/vMem
+> Repo: https://github.com/soolaugust/memory-os
 >
 > Happy to dig into the OS-managed context guarantee, OS analogy, or multi-agent
 > coherence model. Roast away.
@@ -68,14 +68,14 @@ If possible, find a hunter active in AI/dev-tools. If self-hunting, fine.
 
 ## Visuals checklist
 
-- [ ] **Logo** — 240x240 PNG (the "0" in vMem prominently featured)
+- [ ] **Logo** — 240x240 PNG (the "0" in memory-os prominently featured)
 - [ ] **Gallery image 1** — hero shot: "Before vs After" — compaction pain
       vs smooth memory restoration
 - [ ] **Gallery image 2** — animated GIF / screenshot of `memory_lookup`
       returning results after a compaction event
-- [ ] **Gallery image 3** — diagram: OS concept -> vMem primitive
+- [ ] **Gallery image 3** — diagram: OS concept -> memory-os primitive
 - [ ] **Optional video** — 30-60s screen recording showing: (1) context compacts,
-      (2) new session starts, (3) vMem restores full context instantly
+      (2) new session starts, (3) memory-os restores full context instantly
 
 ## Launch-day timing
 

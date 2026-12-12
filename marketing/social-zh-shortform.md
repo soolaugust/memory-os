@@ -12,11 +12,11 @@
 >
 > 几小时的上下文、决策、约束——一次压缩全没了。
 >
-> vMem：让记忆活在 context window 之外。Compact 随便来，什么都不丢。
+> memory-os：让记忆活在 context window 之外。Compact 随便来，什么都不丢。
 >
 > 单文件 SQLite，多 agent 共享，MCP 原生。MIT。
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 ---
 
@@ -26,10 +26,10 @@
 >
 > 不是因为 context window 无限大——而是因为记忆不再住在 window 里。
 >
-> vMem：把 Linux 内核 40 年的内存管理搬给 AI 用。
+> memory-os：把 Linux 内核 40 年的内存管理搬给 AI 用。
 > Demand paging > top-K 相似。Pin > TTL。水位线 > 无限增长。
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 ---
 
@@ -44,19 +44,19 @@
 >
 > 这不是模型的问题，是记忆不该只住在 context window 里。
 >
-> 我做了 vMem：
+> 我做了 memory-os：
 > - 记忆持久化在 window 之外
 > - Compact 来了也不丢
 > - 关键约束可以 pin 死，永不被淘汰
 > - 多 agent 共享同一份记忆
 >
-> 一行装：`/install-plugin github:soolaugust/vMem`
+> 一行装：`/install-plugin github:soolaugust/memory-os`
 
 ---
 
 ## D. 技术细节版（适合 V2EX / 知乎正文 / Telegram 技术频道）
 
-> vMem —— 让 Claude Code 的 context compaction 变成不存在的问题
+> memory-os —— 让 Claude Code 的 context compaction 变成不存在的问题
 >
 > 核心思路：记忆不该只住在 context window 里。把它搬出去，compact 就不是问题了。
 >
@@ -72,7 +72,7 @@
 >
 > 性能：检索 P50 0.1ms，跨 session 召回 94.2%，3500+ 测试。MIT。
 >
-> https://github.com/soolaugust/vMem
+> https://github.com/soolaugust/memory-os
 
 ---
 
@@ -91,18 +91,18 @@
 >
 > 怎么移？照搬 Linux 内核 40 年的经验：demand paging、kswapd 淘汰、mlock 钉死。
 >
-> 项目叫 vMem，就是给 LLM context 加一层 virtual memory。
+> 项目叫 memory-os，就是给 LLM context 加一层 virtual memory。
 > 单文件 SQLite，MCP 原生，多 agent 共享。
 >
-> 一行装：`/install-plugin github:soolaugust/vMem`
+> 一行装：`/install-plugin github:soolaugust/memory-os`
 >
-> 仓库：https://github.com/soolaugust/vMem
+> 仓库：https://github.com/soolaugust/memory-os
 
 ---
 
 ## F. Reddit r/ClaudeAI 版（英文，但列在这里方便一起管理）
 
-> **Title**: I built vMem to fix my #1 frustration with Claude Code: context compaction
+> **Title**: I built memory-os to fix my #1 frustration with Claude Code: context compaction
 >
 > **Body**:
 >
@@ -113,11 +113,11 @@
 > My fix: don't keep critical knowledge only in the context window. Persist it outside,
 > restore it on demand.
 >
-> vMem does this using OS context-management principles (demand paging for
+> memory-os does this using OS context-management principles (demand paging for
 > retrieval, mlock for pinning critical constraints, kswapd for smart eviction).
 > It runs as an MCP server inside Claude Code — one-line install:
 >
->     /install-plugin github:soolaugust/vMem
+>     /install-plugin github:soolaugust/memory-os
 >
 > Key results:
 > - Cross-session recall: 94.2%

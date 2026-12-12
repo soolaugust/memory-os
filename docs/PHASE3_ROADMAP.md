@@ -13,7 +13,7 @@
 
 ```
 ┌─────────────────────────────────────────────┐
-│     Agent Team (vMem hooks)            │
+│     Agent Team (memory-os hooks)            │
 │  - extractor (high priority)                │
 │  - retriever (normal priority)              │
 │  - eval (low priority)                      │

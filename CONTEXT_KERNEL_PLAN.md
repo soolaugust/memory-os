@@ -1,4 +1,4 @@
-# Context Kernel Plan: Multi-Threaded vmem for LLM Context
+# Context Kernel Plan: Multi-Threaded memory-os for LLM Context
 
 Date: 2026-07-05
 Status: implementation in progress

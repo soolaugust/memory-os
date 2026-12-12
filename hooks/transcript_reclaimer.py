@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hard reclaim oversized Claude transcript JSONL files.
 
-This is the request-assembly safety valve that complements vMem retrieval
+This is the request-assembly safety valve that complements memory-os retrieval
 shedding: when the host transcript itself is too large, optional context
 shedding is not enough.  The reclaimer backs up the original transcript and
 rewrites the active JSONL to a bounded working set plus evidence references.
@@ -86,7 +86,7 @@ def _summarize_line(raw: bytes, index: int, backup_path: Path) -> bytes:
         "original_type": record_type,
         "original_role": role,
         "evidence": str(backup_path),
-        "note": "Large or cold transcript line reclaimed by vMem; consult backup only if exact evidence is needed.",
+        "note": "Large or cold transcript line reclaimed by memory-os; consult backup only if exact evidence is needed.",
     }
     return (json.dumps(summary, ensure_ascii=False) + "\n").encode("utf-8")
 
@@ -96,7 +96,7 @@ def _preview_text(value: str, limit: int = RECENT_PREVIEW_CHARS) -> str:
         return value
     head = limit // 2
     tail = limit - head
-    return value[:head] + "\n...[vMem reclaimed middle; see transcript backup for exact full text]...\n" + value[-tail:]
+    return value[:head] + "\n...[memory-os reclaimed middle; see transcript backup for exact full text]...\n" + value[-tail:]
 
 
 def _recent_preview(obj: dict[str, Any] | None) -> Any:
@@ -128,13 +128,13 @@ def _tiny_preview(raw: bytes, limit: int = 240) -> str:
         return text
     head = max(1, limit // 2)
     tail = max(1, limit - head)
-    return text[:head] + "...[vMem evidence]..." + text[-tail:]
+    return text[:head] + "...[memory-os evidence]..." + text[-tail:]
 
 
 def _recent_line_stub(raw: bytes, index: int, backup_path: Path) -> bytes:
     obj = _safe_json(raw)
     summary = {
-        "type": "vMem-reclaimed-recent-line-stub",
+        "type": "memory-os-reclaimed-recent-line-stub",
         "reclaim": True,
         "original_line_index": index,
         "original_bytes": len(raw),
@@ -151,7 +151,7 @@ def _recent_line_summary(raw: bytes, index: int, backup_path: Path) -> bytes:
     record_type = _record_type(obj)
     role = _message_role(obj) if obj else "invalid"
     summary = {
-        "type": "vMem-reclaimed-recent-line",
+        "type": "memory-os-reclaimed-recent-line",
         "reclaim": True,
         "original_line_index": index,
         "original_bytes": len(raw),
@@ -214,12 +214,22 @@ def _bounded_fallback(
     return [bounded[0]] + list(reversed(bounded[1:])), kept, summarized, dropped, summaries
 
 
+def _is_reclaim_header(obj_type: object) -> bool:
+    """标记随项目改名从 vMem-* 变为 memory-os-*；已产出的 transcript 里还有旧值。"""
+    return obj_type in ("memory-os-reclaim-header", "vMem-reclaim-header")
+
+
+def _is_reclaimed_recent_line(obj_type: object) -> bool:
+    return str(obj_type).startswith(
+        ("memory-os-reclaimed-recent-line", "vMem-reclaimed-recent-line"))
+
+
 def _active_reclaim_stats(output: list[bytes]) -> tuple[int, int, list[dict[str, Any]]]:
     kept = summarized = 0
     summaries: list[dict[str, Any]] = []
     for raw in b"".join(output).splitlines():
         obj = _safe_json(raw)
-        if not obj or obj.get("type") == "vMem-reclaim-header":
+        if not obj or _is_reclaim_header(obj.get("type")):
             continue
         if "original_line_index" in obj:
             summarized += 1
@@ -228,7 +238,7 @@ def _active_reclaim_stats(output: list[bytes]) -> tuple[int, int, list[dict[str,
                 "bytes": obj.get("original_bytes", 0),
                 "type": obj.get("original_type", "unknown"),
             }
-            if str(obj.get("type", "")).startswith("vMem-reclaimed-recent-line"):
+            if _is_reclaimed_recent_line(obj.get("type")):
                 summary["recent"] = True
             summaries.append(summary)
         else:
@@ -403,7 +413,7 @@ def reclaim_transcript(
     }
 
     header = {
-        "type": "vMem-reclaim-header",
+        "type": "memory-os-reclaim-header",
         "reclaim": True,
         "original_transcript_bytes": original_bytes,
         "backup_path": str(backup_path),

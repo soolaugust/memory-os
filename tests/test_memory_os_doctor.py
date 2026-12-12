@@ -15,7 +15,7 @@ def cli_args() -> list[str]:
     return [str(ROOT / "mcp_memory_lookup.py")]
 
 
-def test_vmem_doctor_json_passes(tmp_path: Path) -> None:
+def test_memory_os_doctor_json_passes(tmp_path: Path) -> None:
     env = os.environ.copy()
     env["MEMORY_OS_DIR"] = str(tmp_path / "memory-os")
     result = subprocess.run(
@@ -35,7 +35,7 @@ def test_vmem_doctor_json_passes(tmp_path: Path) -> None:
     assert checks["public_hygiene"]["ok"] is True
 
 
-def test_vmem_install_repairs_settings(tmp_path: Path) -> None:
+def test_memory_os_install_repairs_settings(tmp_path: Path) -> None:
     env = os.environ.copy()
     settings = tmp_path / "settings.json"
     settings.write_text(json.dumps({"hooks": {"UserPromptSubmit": []}}, ensure_ascii=False), encoding="utf-8")

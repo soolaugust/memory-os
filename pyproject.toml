@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "vmem"
+name = "memory-os"
 version = "0.1.0"
 description = "OS-managed context for AI agents — demand paging, pinning, and reclaim for LLM working sets"
 readme = "README.md"
@@ -26,12 +26,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/soolaugust/vMem"
-Repository = "https://github.com/soolaugust/vMem"
-Issues = "https://github.com/soolaugust/vMem/issues"
+Homepage = "https://github.com/soolaugust/memory-os"
+Repository = "https://github.com/soolaugust/memory-os"
+Issues = "https://github.com/soolaugust/memory-os/issues"
 
 [project.scripts]
-vmem = "memory_os.cli.mcp_memory_lookup:main"
 memory-os = "memory_os.cli.mcp_memory_lookup:main"
 
 [tool.hatch.build.targets.wheel]

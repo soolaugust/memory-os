@@ -20,13 +20,13 @@ jobs:
         run: |
           python -m json.tool hooks/hooks.json >/dev/null
           python -m py_compile \
-            memory_os/cli/mcp_memory_lookup.py memory_os/cli/vmem_doctor.py memory_os/observability/production_assertions.py \
+            memory_os/cli/mcp_memory_lookup.py memory_os/cli/memory_os_doctor.py memory_os/observability/production_assertions.py \
             hooks/context_governor.py hooks/prompt_budget_guard.py hooks/transcript_reclaimer.py hooks/output_governor.py \
             hooks/retriever.py hooks/retriever_daemon.py
       - name: Unit and e2e tests
         run: |
           python -m pytest \
-            tests/test_vmem_doctor.py \
+            tests/test_memory_os_doctor.py \
             tests/test_context_400_e2e.py \
             tests/test_transcript_reclaimer.py \
             tests/test_output_governor.py \
@@ -37,16 +37,16 @@ jobs:
             tests/hooks/test_transcript_reclaim.py -q
       - name: Production benchmark smoke
         run: |
-          python benchmarks/production/runner.py --suite smoke --fail-under 85 --report /tmp/vmem-benchmark.json --markdown /tmp/vmem-benchmark.md
+          python benchmarks/production/runner.py --suite smoke --fail-under 85 --report /tmp/memory-os-benchmark.json --markdown /tmp/memory-os-benchmark.md
       - name: Doctor smoke
         run: |
           MEMORY_OS_DIR=$(mktemp -d) python -m memory_os.cli.mcp_memory_lookup doctor --json
       - name: Build and install wheel
         run: |
           python -m build --wheel --no-isolation
-          python -m venv /tmp/vmem-install
-          /tmp/vmem-install/bin/python -m pip install dist/vmem-0.1.0-py3-none-any.whl
-          MEMORY_OS_DIR=$(mktemp -d) /tmp/vmem-install/bin/vmem doctor --json
+          python -m venv /tmp/memory-os-install
+          /tmp/memory-os-install/bin/python -m pip install dist/*.whl
+          MEMORY_OS_DIR=$(mktemp -d) /tmp/memory-os-install/bin/memory-os doctor --json
       - name: Public hygiene scan
         run: |
           python - <<'PY'
@@ -55,7 +55,7 @@ jobs:
           roots = [Path(p) for p in [
               "README.md", "README.zh.md", "llms.txt", "docs", "marketing", "paper/main.tex",
               "pyproject.toml", "glama.json", ".mcp.json", "hooks/hooks.json",
-              "memory_os/cli/vmem_doctor.py", "tests/test_vmem_doctor.py", "memory_os/observability/production_assertions.py", ".github/workflows/ci.yml",
+              "memory_os/cli/memory_os_doctor.py", "tests/test_memory_os_doctor.py", "memory_os/observability/production_assertions.py", ".github/workflows/ci.yml",
           ]]
           hits = []
           for root in roots:

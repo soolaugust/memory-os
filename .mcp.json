@@ -1,6 +1,6 @@
 {
-  "vMem": {
+  "memory-os": {
     "command": "uvx",
-    "args": ["--from", "git+https://github.com/soolaugust/vMem", "vmem"]
+    "args": ["--from", "git+https://github.com/soolaugust/memory-os", "memory-os"]
   }
 }

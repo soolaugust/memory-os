@@ -363,7 +363,7 @@ def format_emergency_notice(detail: dict[str, Any] | None = None, *, max_chars: 
     projected = int((detail or {}).get("projected_context_chars", 0) or 0)
     hard = int((detail or {}).get("total_context_hard_chars", 0) or 0)
     text = (
-        "[context_kernel] 已强制接管上下文治理但不阻断输入：当前会话进入 emergency vmem 模式，"
+        "[context_kernel] 已强制接管上下文治理但不阻断输入：当前会话进入 emergency memory-os 模式，"
         "所有可选上下文注入被压制，只保留最小工作集/救援提示。"
         f" projected={projected} hard={hard}。继续提问可以执行，但建议在逻辑断点 /compact。"
     )

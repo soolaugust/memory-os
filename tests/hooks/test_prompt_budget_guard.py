@@ -629,7 +629,7 @@ def main() -> None:
         assert payload["hard_transcript_reclaim"]["changed"] is True
         assert payload["hard_transcript_reclaim"]["target_bytes"] == 120_000
         assert hard_reclaim_transcript.stat().st_size < payload["hard_transcript_reclaim"]["original_bytes"]
-        assert "vMem-reclaim-header" in hard_reclaim_transcript.read_text(encoding="utf-8")
+        assert "memory-os-reclaim-header" in hard_reclaim_transcript.read_text(encoding="utf-8")
 
         default_target_transcript = heartbeat_dir / "default-target-hard-reclaim.jsonl"
         default_target_transcript.write_text(

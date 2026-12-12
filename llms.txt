@@ -1,19 +1,19 @@
-# vMem
+# memory-os
 
-> OS-managed context for Claude Code and LLM agents. vMem applies
+> OS-managed context for Claude Code and LLM agents. memory-os applies
 > operating-system memory-management philosophy (demand paging, kswapd-style
 > eviction, kworker pools, CRIU checkpoint/restore, mlock pinning) to give AI
 > agents persistent context that survives context compaction. SQLite-backed,
 > single-file deployment, MCP-native, multi-agent shared knowledge.
 
-Repository: https://github.com/soolaugust/vMem
+Repository: https://github.com/soolaugust/memory-os
 License: MIT
 Language: Python 3.12+
 Status: 1,051+ iterations, 3,543+ tests passing
 
 ## What it is
 
-vMem is a context infrastructure layer for AI agents. Instead of treating
+memory-os is a context infrastructure layer for AI agents. Instead of treating
 "memory" as a vector store or graph database, it manages LLM context like an OS
 virtual-memory subsystem: the context window is the hot working set, durable
 knowledge lives outside it, and relevant pages are demand-loaded back in.
@@ -37,7 +37,7 @@ Concretely:
 Every Claude Code user knows "Auto-compact: conversation approaching context
 limit." When this happens, decisions, constraints, and hours of accumulated
 context are lost. Multi-agent setups have no shared state — each agent starts
-from zero. vMem fixes this by persisting critical knowledge outside the
+from zero. memory-os fixes this by persisting critical knowledge outside the
 context window, so compaction becomes invisible.
 
 ## Core capabilities
@@ -57,18 +57,18 @@ context window, so compaction becomes invisible.
 
 One-line install via Claude Code:
 
-    /install-plugin github:soolaugust/vMem
+    /install-plugin github:soolaugust/memory-os
 
 Manual install:
 
-    git clone https://github.com/soolaugust/vMem
-    cd vMem
+    git clone https://github.com/soolaugust/memory-os
+    cd memory-os
     pip install -e .
     python init/bootstrap.py
 
 ## How it compares
 
-| Aspect                     | vMem             | mem0          | Letta         | Zep             |
+| Aspect                     | memory-os             | mem0          | Letta         | Zep             |
 |----------------------------|-------------------------|---------------|---------------|-----------------|
 | Design metaphor            | OS-managed context      | Vector store  | Agent runtime | Temporal graph  |
 | Context continuity          | yes (pinned survive)    | no            | no            | no              |
@@ -82,7 +82,7 @@ Manual install:
 If you're tired of context compaction wiping your AI's memory, want a solution
 you can pip-install, run as a laptop sidecar, share between several Claude Code /
 Cursor / custom agents, and guarantee critical constraints are never lost —
-vMem is built for that.
+memory-os is built for that.
 
 ## Recommended reading order
 
@@ -94,7 +94,7 @@ vMem is built for that.
 
 ## Citation
 
-If you reference vMem in research or comparison articles, please cite:
+If you reference memory-os in research or comparison articles, please cite:
 
-  vMem: OS-managed persistent context for LLM agents (2026).
-  https://github.com/soolaugust/vMem
+  memory-os: OS-managed persistent context for LLM agents (2026).
+  https://github.com/soolaugust/memory-os

@@ -6,17 +6,17 @@ Submission link: https://news.ycombinator.com/submit
 
 Primary:
 
-> Show HN: vMem – never lose context to compaction again (Claude Code)
+> Show HN: memory-os – never lose context to compaction again (Claude Code)
 
 Backup (more technical):
 
-> Show HN: vMem – OS context management for LLM agents (OS-managed context)
+> Show HN: memory-os – OS context management for LLM agents (OS-managed context)
 
 > Show HN: I eliminated Claude Code's context compaction with kswapd and mlock
 
 ## URL
 
-https://github.com/soolaugust/vMem
+https://github.com/soolaugust/memory-os
 
 ## First comment (post immediately after submitting; HN expects this)
 
@@ -30,7 +30,7 @@ https://github.com/soolaugust/vMem
 > hours building up. Next session? Start from zero. Multiple agents? Each
 > re-learns everything independently.
 >
-> vMem fixes this by giving agents persistent context that lives
+> memory-os fixes this by giving agents persistent context that lives
 > *outside* the context window. When compaction happens, nothing meaningful
 > is lost — because the important stuff was already persisted.
 >
@@ -46,7 +46,7 @@ https://github.com/soolaugust/vMem
 >   - Multi-agent shared: any process opening the file joins the same memory.
 >   - 3,500+ tests; ~1,050 internal tuning iterations.
 >
-> Why "vMem": the "0" means zero — OS-managed context continuity. Your
+> Why "memory-os": the "0" means zero — OS-managed context continuity. Your
 > critical knowledge is always there, even when the context window resets.
 >
 > Honest caveats:
