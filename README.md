@@ -6,6 +6,8 @@
 
 *Your AI never forgets — no more "context compacted" interruptions.*
 
+<img src="./assets/demo.gif" alt="memory-os demo: a decision stored in one session is recalled automatically after context compaction" width="820">
+
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/storage-SQLite%20WAL-lightgrey?logo=sqlite)](https://sqlite.org/)
 [![Tests](https://img.shields.io/badge/tests-3500%2B%20passing-brightgreen)](#testing)

@@ -6,6 +6,8 @@
 
 *你的 AI 永不失忆——告别 "context compacted" 的痛苦。*
 
+<img src="./assets/demo.gif" alt="memory-os 演示：第一个会话记住的决策，在上下文压缩后的新会话里自动召回" width="820">
+
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/storage-SQLite%20WAL-lightgrey?logo=sqlite)](https://sqlite.org/)
 [![Tests](https://img.shields.io/badge/tests-3500%2B%20passing-brightgreen)](#测试)
